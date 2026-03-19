@@ -1,0 +1,98 @@
+import os, requests, time, sys
+
+# Professional Neon Colors
+R = '\033[1;31m' ; G = '\033[1;32m' ; Y = '\033[1;33m'
+B = '\033[1;34m' ; C = '\033[1;36m' ; W = '\033[1;37m' ; RESET = '\033[0m'
+
+def clear():
+    os.system('clear' if os.name == 'posix' else 'cls')
+
+def jbk_banner():
+    clear()
+    # Bada ASCII delete karke simple header banaya hai
+    print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+    print(f"{C}      ADI HACKKNG - ADVANCED TOOLKIT       ")
+    print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+    print(f"{W}   [+] OWNER  : {G}SHAHZADA FAHAD")
+    print(f"{W}   [+] TEAM   : {R}JBK DARKWORKS")
+    print(f"{W}   [+] STATUS : {Y}DATABASE ACCESS ACTIVE")
+    print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RESET}")
+
+def open_map(address):
+    clean_addr = address.replace('null', '').replace('no', '').replace('-', '').strip()
+    # Corrected Google Maps Search URL
+    search_url = f"https://www.google.com/maps/search/{clean_addr.replace(' ', '+')}"
+    print(f"\n{G}[+] Opening Map for Valid Location...{RESET}")
+    os.system(f"termux-open-url '{search_url}'")
+
+def fetch_data(num):
+    adi_banner()
+    print(f"\n{W}[{G}*{W}] {C}BYPASSING DATABASE SECURITY...{RESET}")
+    
+    url = f"https://howler-database-api.vercel.app/api/lookup?phone={num}"
+    
+    try:
+        res = requests.get(url, timeout=15).json()
+        target_address = ""
+        
+        print(f"\n{C}┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓")
+        print(f"{C}┃{W}            🔍 SEARCH RESULTS              {C}┃")
+        print(f"{C}┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩")
+
+        if res:
+            # Result filtering
+            for key, val in res.items():
+                k_low = str(key).lower()
+                if any(x in k_low for x in ["howler", "developer", "status", "count", "query", "success"]): continue 
+                
+                if isinstance(val, list):
+                    for item in val:
+                        for k, v in item.items():
+                            if any(x in str(k).lower() for x in ["howler", "developer"]): continue
+                            print(f"{C}┃ {G}{k.upper():<12} {W}: {W}{str(v)[:25]:<25} {C}┃")
+                            if "address" in k.lower() and v and "no" not in str(v).lower() and "null" not in str(v).lower(): 
+                                target_address = v
+                        print(f"{C}┢━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩")
+                else:
+                    print(f"{C}┃ {G}{key.upper():<12} {W}: {W}{str(val)[:25]:<25} {C}┃")
+                    if "address" in k_low and val and "no" not in str(val).lower() and "null" not in str(val).lower(): 
+                        target_address = val
+            
+            print(f"{C}┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛")
+
+            if target_address and len(target_address) > 3:
+                print(f"\n{Y}[>] Location Found: {W}{target_address}")
+                ask = input(f"{G}[?] View on Google Maps? (y/n): {W}").lower()
+                if ask == 'y':
+                    open_map(target_address)
+            else:
+                print(f"\n{R}[!] No valid map location found for this record.{RESET}")
+        else:
+            print(f"{C}┃ {R}          [!] NO RECORDS FOUND!             {C}┃")
+            print(f"{C}┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛")
+            
+    except Exception as e:
+        print(f"{R}[!] ERROR: UNABLE TO CONNECT TO DATABASE.")
+
+    input(f"\n{Y}Press [ENTER] to return...{RESET}")
+
+def main():
+    while True:
+         adi_banner()
+        print(f"\n    {W}[{G}01{W}] {C}DATABASE SEARCH (MAPS ENABLED)")
+        print(f"    {W}[{G}02{W}] {C}ADI ADITYA CHANNEL")
+        print(f"    {W}[{R}00{W}] {R}EXIT SYSTEM")
+        
+        print(f"\n    {C}─────────────────────────────────────────")
+        cmd = input(f"    {G}HAX{W}@{G}ADITYA{W}:~$ {RESET}")
+
+        if cmd == '01':
+            n = input(f"\n    {Y}[?] Enter Number (03xxxxxxxxx): {W}")
+            fetch_data(n)
+        elif cmd == '02':
+            os.system("termux-open-url https://whatsapp.com/channel/0029Vb7HfdMATRSkdW8QbX3G")
+        elif cmd == '00':
+            sys.exit()
+
+if __name__ == "__main__":
+    main()
